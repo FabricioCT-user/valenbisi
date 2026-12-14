@@ -1,0 +1,37 @@
+name: Recoger datos
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: recoger
+
+jobs:
+  recoger:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Abrir la rama de datos
+        run: |
+          if git ls-remote --exit-code --heads origin datos >/dev/null; then
+            git fetch --depth=1 origin datos
+            git worktree add -B datos datos FETCH_HEAD
+          else
+            git worktree add --orphan -b datos datos
+          fi
+      - name: Guardar la foto
+        run: python3 src/recoger.py datos
+      - name: Subir
+        working-directory: datos
+        run: |
+          git add .
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -qm "Datos $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push origin datos
