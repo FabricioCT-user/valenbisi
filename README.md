@@ -1,5 +1,8 @@
 # Valenbisi: cuántas bicis habrá
 
+[![Tests](https://github.com/FabricioCT-user/valenbisi/actions/workflows/tests.yml/badge.svg)](https://github.com/FabricioCT-user/valenbisi/actions/workflows/tests.yml)
+[![Recoger datos](https://github.com/FabricioCT-user/valenbisi/actions/workflows/recoger.yml/badge.svg)](https://github.com/FabricioCT-user/valenbisi/actions/workflows/recoger.yml)
+
 Predicción de la disponibilidad de las estaciones de Valenbisi a 30 y 60 minutos. En construcción: ahora mismo solo recoge el histórico (ver [PLAN.md](PLAN.md)).
 
 ## Datos
@@ -20,5 +23,6 @@ Fuente: [Valenbisi, disponibilidad](https://opendata.vlci.valencia.es/dataset/va
 
 ```sh
 python3 src/recoger.py datos        # guarda una foto
+python3 src/cobertura.py datos      # cuántas fotos faltan
 python3 -m unittest discover -s tests
 ```
