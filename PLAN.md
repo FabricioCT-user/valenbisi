@@ -14,8 +14,24 @@
 
 Referencias a batir en la fase 3: «habrá las mismas que ahora» y «la media de esa estación a esa hora».
 
+## Histórico
+
+[Valencia Urban Mobility Open-Data Archive](https://huggingface.co/datasets/femartip/valencia-urban-mobility) (Ferri y otros, CC BY 4.0): fotos cada 15 min de diciembre de 2022 a septiembre de 2025. Trae algún tramo parado y un fichero truncado (2 de marzo de 2025); se descartan. Permite adelantar las fases 2 y 3 sin esperar a la recogida propia.
+
+## Primeros resultados
+
+Error medio en bicis, entrenando hasta 2024 y probando de enero a septiembre de 2025 (`src/referencias.py`):
+
+| Horizonte | Igual que ahora | Media habitual | LightGBM |
+|---|---|---|---|
+| 30 min | 0,987 | 4,155 | 0,962 |
+| 60 min | 1,514 | 4,155 | 1,408 |
+
+El modelo mejora a «igual que ahora» un 2,5 % a 30 minutos y un 7 % a 60. Es un primer intento, sin meteorología ni ajuste.
+
 ## Riesgos
 
 - Las tareas programadas de GitHub se retrasan o se saltan; la fase 1 mide cuántas faltan.
 - GitHub desactiva los horarios tras 60 días sin actividad en el repositorio.
-- Con datos desde diciembre no se puede aprender la variación anual.
+- El histórico termina en septiembre de 2025: hay que comprobar con datos propios que el modelo sigue valiendo.
+- El histórico y la recogida propia usan relojes distintos (hora de la fuente y UTC); hay que convertirlos antes de juntarlos.

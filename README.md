@@ -19,6 +19,15 @@ Cada 15 minutos, GitHub Actions guarda una foto de las estaciones en la rama `da
 
 Fuente: [Valenbisi, disponibilidad](https://opendata.vlci.valencia.es/dataset/valenbisi-disponibilitat-valenbisi-dsiponibilidad), portal de datos abiertos del Ajuntament de València, licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es).
 
+## Histórico y modelos
+
+Con el [histórico 2022-2025](PLAN.md#histórico) descargado en una carpeta aparte:
+
+```sh
+pip install -r requirements.txt
+python3 src/referencias.py ../valenbisi-historico
+```
+
 ## Uso
 
 ```sh
