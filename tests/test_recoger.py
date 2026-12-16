@@ -1,7 +1,9 @@
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 import recoger  # noqa: E402
@@ -33,6 +35,21 @@ class Recoger(unittest.TestCase):
             with self.assertRaises(ValueError):
                 recoger.guardar(Path(tmp), foto(n=5))
             self.assertEqual(list(Path(tmp).iterdir()), [])
+
+    def test_solo_falla_si_se_supera_el_margen(self):
+        marca = datetime.fromtimestamp(1797270987, timezone.utc)
+        poco, mucho = marca + timedelta(hours=1), marca + timedelta(hours=3)
+        with tempfile.TemporaryDirectory() as tmp, mock.patch('builtins.print'):
+            carpeta = Path(tmp)
+            with mock.patch.object(recoger, 'descargar', return_value=foto(n=0)):
+                self.assertEqual(recoger.ejecutar(carpeta, poco), 1)  # nunca ha habido datos
+            with mock.patch.object(recoger, 'descargar', return_value=foto()):
+                self.assertEqual(recoger.ejecutar(carpeta, poco), 0)
+                self.assertEqual(recoger.ejecutar(carpeta, mucho), 1)  # fuente congelada
+            for caida in ({'return_value': foto(n=0)}, {'side_effect': OSError('caída')}):
+                with mock.patch.object(recoger, 'descargar', **caida):
+                    self.assertEqual(recoger.ejecutar(carpeta, poco), 0)
+                    self.assertEqual(recoger.ejecutar(carpeta, mucho), 1)
 
 
 if __name__ == '__main__':

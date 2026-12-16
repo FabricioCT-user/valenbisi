@@ -4,16 +4,20 @@
 Uso: recoger.py CARPETA_DE_DATOS
 """
 import csv
+import http.client
 import json
 import sys
 import time
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+from cobertura import momentos
 
 URL = ('https://geoportal.valencia.es/server/rest/services/OPENDATA/Trafico/MapServer/228/query'
        '?where=1=1&outFields=*&f=geojson')
 MINIMO_ESTACIONES = 200  # con menos, la respuesta está rota y es mejor no guardar nada
+MARGEN = timedelta(hours=2)  # sin datos nuevos durante más tiempo, la ejecución falla y avisa
 
 
 def descargar(intentos=3, espera=20):
@@ -71,6 +75,24 @@ def guardar(carpeta, geojson):
     return True
 
 
+def sin_datos_desde(carpeta, ahora):
+    """Tiempo desde la última foto guardada, o None si no hay ninguna."""
+    tiempos = momentos(carpeta)
+    return ahora - tiempos[-1].replace(tzinfo=timezone.utc) if tiempos else None
+
+
+def ejecutar(carpeta, ahora=None):
+    """Intenta guardar una foto. Devuelve 1 si ya se ha superado el margen sin datos nuevos."""
+    try:
+        print('foto guardada' if guardar(carpeta, descargar()) else 'sin cambios en la fuente')
+    except (OSError, ValueError, http.client.HTTPException) as e:
+        print(f'::warning::la fuente no responde bien: {e}')
+    retraso = sin_datos_desde(carpeta, ahora or datetime.now(timezone.utc))
+    if retraso is None or retraso > MARGEN:
+        print(f'::error::sin datos nuevos desde hace {retraso or "siempre"}')
+        return 1
+    return 0
+
+
 if __name__ == '__main__':
-    destino = Path(sys.argv[1] if len(sys.argv) > 1 else 'datos')
-    print('foto guardada' if guardar(destino, descargar()) else 'sin cambios en la fuente')
+    sys.exit(ejecutar(Path(sys.argv[1] if len(sys.argv) > 1 else 'datos')))
