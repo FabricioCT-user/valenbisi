@@ -17,7 +17,52 @@ def foto(marca=1797270987000, n=250):
         for i in range(n, 0, -1)]}
 
 
+def gbfs(marca, n=250):
+    ids = [str(i) for i in range(1, n + 1)]
+    return ({'data': {'stations': [{'station_id': i, 'name': f'R{i}', 'address': 'otra', 'lat': 39.46,
+                                    'lon': -0.37, 'capacity': 20} for i in ids]}},
+            {'data': {'stations': [{'station_id': i, 'num_bikes_available': 5, 'num_docks_available': 15,
+                                    'is_installed': i != '1', 'is_renting': True,
+                                    'last_reported': marca} for i in ids]}})
+
+
 class Recoger(unittest.TestCase):
+    def setUp(self):
+        # Sin red: por defecto la reserva también está caída
+        parche = mock.patch.object(recoger, 'descargar_reserva', side_effect=OSError('caída'))
+        self.reserva = parche.start()
+        self.addCleanup(parche.stop)
+
+    def test_reserva(self):
+        marca = 1797270987
+        ahora = datetime.fromtimestamp(marca, timezone.utc) + timedelta(hours=3)
+        with tempfile.TemporaryDirectory() as tmp, mock.patch('builtins.print'):
+            carpeta = Path(tmp)
+            recoger.guardar(carpeta, foto())
+            catalogo = (carpeta / 'estaciones.csv').read_text()
+            self.reserva.side_effect = None
+            with mock.patch.object(recoger, 'descargar', return_value=foto(n=0)):
+                self.reserva.return_value = gbfs(marca)  # JCDecaux congelado: no se guarda
+                recoger.ejecutar(carpeta, ahora)
+                self.assertFalse((carpeta / 'reserva.csv').exists())
+                self.reserva.return_value = gbfs(marca + 3 * 3600 - 60)
+                self.assertEqual(recoger.ejecutar(carpeta, ahora), 0)
+            # Sigue en la reserva en la ejecución siguiente, también si el Ayuntamiento está congelado
+            self.reserva.return_value = gbfs(marca + 3 * 3600 + 840)
+            with mock.patch.object(recoger, 'descargar', return_value=foto()):
+                self.assertEqual(recoger.ejecutar(carpeta, ahora + timedelta(minutes=15)), 0)
+            self.assertEqual(len((carpeta / 'reserva.csv').read_text().splitlines()), 3)
+            self.assertEqual((carpeta / 'estaciones.csv').read_text(), catalogo)
+            lineas = [x for f in carpeta.glob('2*.csv') for x in f.read_text().splitlines()]
+            self.assertEqual(sum(x.endswith(',5,15,1') for x in lineas), 2 * 249)
+
+    def test_reserva_no_se_usa_si_hay_datos_recientes(self):
+        ahora = datetime.fromtimestamp(1797270987, timezone.utc) + timedelta(minutes=10)
+        with tempfile.TemporaryDirectory() as tmp, mock.patch('builtins.print'):
+            with mock.patch.object(recoger, 'descargar', return_value=foto()):
+                self.assertEqual(recoger.ejecutar(Path(tmp), ahora), 0)
+        self.reserva.assert_not_called()
+
     def test_guarda_y_no_duplica(self):
         with tempfile.TemporaryDirectory() as tmp:
             carpeta = Path(tmp)

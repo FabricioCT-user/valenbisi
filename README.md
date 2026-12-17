@@ -19,6 +19,8 @@ Cada 15 minutos, GitHub Actions guarda una foto de las estaciones en la rama `da
 
 Fuente: [Valenbisi, disponibilidad](https://opendata.vlci.valencia.es/dataset/valenbisi-disponibilitat-valenbisi-dsiponibilidad), portal de datos abiertos del Ajuntament de València, licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es).
 
+Reserva: si esa fuente falla o lleva más de una hora parada, la foto sale del [GBFS de JCDecaux](https://api.cyclocity.fr/contracts/valence/gbfs/gbfs.json), con [licencia abierta de JCDecaux](https://developer.jcdecaux.com/#/opendata/licence), siempre que esté al día. Los momentos de esas fotos se apuntan en `reserva.csv`.
+
 ## Histórico y modelos
 
 Con el [histórico 2022-2025](PLAN.md#histórico) descargado en una carpeta aparte:
