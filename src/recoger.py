@@ -18,6 +18,8 @@ URL = ('https://geoportal.valencia.es/server/rest/services/OPENDATA/Trafico/MapS
        '?where=1=1&outFields=*&f=geojson')
 MINIMO_ESTACIONES = 200  # con menos, la respuesta está rota y es mejor no guardar nada
 MARGEN = timedelta(hours=2)  # sin datos nuevos durante más tiempo, la ejecución falla y avisa
+REPETIR = timedelta(days=1)  # si la caída sigue, vuelve a avisar una vez al día
+VENTANA = timedelta(minutes=20)  # algo más que el intervalo entre ejecuciones, para no saltarse el aviso
 
 
 def descargar(intentos=3, espera=20):
@@ -81,16 +83,23 @@ def sin_datos_desde(carpeta, ahora):
     return ahora - tiempos[-1].replace(tzinfo=timezone.utc) if tiempos else None
 
 
+def toca_avisar(retraso):
+    """Cada fallo manda un correo: solo al superar el margen y después una vez al día."""
+    return retraso is None or (retraso > MARGEN and (retraso - MARGEN) % REPETIR < VENTANA)
+
+
 def ejecutar(carpeta, ahora=None):
-    """Intenta guardar una foto. Devuelve 1 si ya se ha superado el margen sin datos nuevos."""
+    """Intenta guardar una foto. Devuelve 1 si toca avisar de que no llegan datos nuevos."""
     try:
         print('foto guardada' if guardar(carpeta, descargar()) else 'sin cambios en la fuente')
     except (OSError, ValueError, http.client.HTTPException) as e:
         print(f'::warning::la fuente no responde bien: {e}')
     retraso = sin_datos_desde(carpeta, ahora or datetime.now(timezone.utc))
-    if retraso is None or retraso > MARGEN:
+    if toca_avisar(retraso):
         print(f'::error::sin datos nuevos desde hace {retraso or "siempre"}')
         return 1
+    if retraso > MARGEN:
+        print(f'::warning::sin datos nuevos desde hace {retraso}')
     return 0
 
 

@@ -38,7 +38,7 @@ class Recoger(unittest.TestCase):
 
     def test_solo_falla_si_se_supera_el_margen(self):
         marca = datetime.fromtimestamp(1797270987, timezone.utc)
-        poco, mucho = marca + timedelta(hours=1), marca + timedelta(hours=3)
+        poco, mucho = marca + timedelta(hours=1), marca + timedelta(hours=2, minutes=5)
         with tempfile.TemporaryDirectory() as tmp, mock.patch('builtins.print'):
             carpeta = Path(tmp)
             with mock.patch.object(recoger, 'descargar', return_value=foto(n=0)):
@@ -50,6 +50,11 @@ class Recoger(unittest.TestCase):
                 with mock.patch.object(recoger, 'descargar', **caida):
                     self.assertEqual(recoger.ejecutar(carpeta, poco), 0)
                     self.assertEqual(recoger.ejecutar(carpeta, mucho), 1)
+
+    def test_avisa_una_vez_al_dia(self):
+        # Dos días de caída con una ejecución cada 15 minutos
+        avisos = [m for m in range(0, 48 * 60, 15) if recoger.toca_avisar(timedelta(minutes=m, seconds=30))]
+        self.assertEqual(avisos, [120, 135, 26 * 60, 26 * 60 + 15])
 
 
 if __name__ == '__main__':
