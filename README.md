@@ -24,6 +24,19 @@ Una red pequeña (`src/red.py`) entrenada con 2022-2024 y medida una vez con 202
 
 La frecuencia histórica es lo que solía pasar con esas mismas bicis, a esa hora y en ese tipo de día. Las probabilidades están bien calibradas: cuando dice «7 de cada 10», ocurre 7 de cada 10. No sabe qué tiempo hace ni cuándo pasa el camión de reparto.
 
+### ¿Y hoy?
+
+El histórico acaba en septiembre de 2025. Con las fotos que ha recogido este proyecto el 15 y el 16 de diciembre de 2026, que la red no había visto, `src/comprobar.mjs` da:
+
+| Dentro de | Suponer que nada cambia | Red |
+|---|---|---|
+| 15 min | 0,055 | **0,039** |
+| 30 min | 0,076 | **0,049** |
+| 45 min | 0,089 | **0,055** |
+| 60 min | 0,100 | **0,060** |
+
+A 30 minutos, cuando dijo 25 % ocurrió el 28 % de las veces, y cuando dijo 75 %, el 75 %. Es solo un día y medio, entre semana: sirve para ver que no se ha quedado vieja, no para afinar más.
+
 Por qué funciona está en la [exploración del histórico](docs/exploracion.md): lo que pasó en los últimos minutos casi no ayuda, y la curva habitual de cada estación sí.
 
 ## Datos
@@ -63,6 +76,7 @@ python3 src/calles.py osm.json web/plano.json                              # la 
 
 ```sh
 python3 -m http.server -d web       # la web, en http://localhost:8000
+node src/comprobar.mjs datos        # cuánto acierta con las fotos recogidas
 node --test tests/web.test.mjs      # la web calcula lo mismo que Python
 python3 tests/navegador.py          # la web entera en Firefox, con el API simulado (pide selenium)
 python3 src/recoger.py datos        # guarda una foto
