@@ -39,6 +39,10 @@ A 30 minutos, cuando dijo 25 % ocurrió el 28 % de las veces, y cuando dijo 75 %
 
 Por qué funciona está en la [exploración del histórico](docs/exploracion.md): lo que pasó en los últimos minutos casi no ayuda, y la curva habitual de cada estación sí.
 
+### Lo que se probó y no ayudó
+
+Con árboles (LightGBM) se añadieron por separado las cinco estaciones más cercanas, la tendencia de la última hora, los festivos y el tiempo que hacía. Ninguno mejoró de verdad el error en bicis en 2025, y sus probabilidades quedaron por detrás de las de la red (0,047 frente a 0,042 a 30 minutos). Las tablas, por franja y tipo de estación, están en la [evaluación](docs/evaluacion.md).
+
 ## Datos
 
 Cada 15 minutos, GitHub Actions guarda una foto de las estaciones en la rama `datos`, un CSV por día (hora UTC) más `estaciones.csv` con el catálogo.

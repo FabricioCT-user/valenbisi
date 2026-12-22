@@ -1,6 +1,7 @@
+# Evaluación
+
 En 2025, el MAE pasa de 0,9933 a 0,9824 a 30 min y de 1,5124 a 1,4334 a 60 min frente a «igual que ahora», pero queda por encima de `referencias.py`: 0,9824 frente a 0,9754 y 1,4334 frente a 1,4155. En la validación 2023–24, las cinco vecinas geográficas llevan la base de 0,9325 a 0,9318 a 30 min y la tendencia de 1,3929 a 1,3914 a 60 min; 60 rondas ganan a 120 y la mezcla seleccionada da peso 1,00 al modelo nuevo en ambos horizontes. Calendario y meteorología no mejoran el MAE; la variante web sin lags queda ligeramente por detrás del modelo completo, pero sus probabilidades calibradas mantienen un Brier menor que las referencias probabilísticas.
 
-# Evaluación
 
 ## Reproducir
 
@@ -9,6 +10,8 @@ OMP_NUM_THREADS=4 nice -n 10 .venv/bin/python src/modelo.py historico
 ```
 
 La pasada se puede separar: `validar historico` compara grupos, rondas y mezclas con bloques de 2023 y 2024; `evaluar historico` repite esa selección temporal y usa 2025 una vez al final. Para que las tablas de 2025 coincidan con esta evaluación, se toma una observación cada hora. El entrenamiento usa una de cada 16 fotos de 15 minutos. El script imprime todas las cifras que aparecen aquí.
+
+`datos_ext/estaciones.csv` es el catálogo de la rama `datos`, y `datos_ext/meteo.csv`, el histórico horario de València descargado de [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). No se guardan en el repositorio.
 
 ## Rasgos y selección temporal
 
