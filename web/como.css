@@ -1,0 +1,9 @@
+body.texto { overflow: auto; height: auto; background: var(--esmalte); padding: 24px 20px 64px; }
+.texto .rotulo { max-width: 34rem; margin: 0 auto; padding: 18px 20px 20px; }
+article { max-width: 34rem; margin: 32px auto 0; font-size: 1.2rem; line-height: 1.5; font-weight: 400; }
+article p, article ul { margin-bottom: 1em; } article ul { padding-left: 1.1em; } article li { margin-bottom: .45em; } article li::marker { color: var(--ocre); }
+.entrada { font-size: 1.35rem; line-height: 1.42; }
+h2 { font: 400 1.75rem/1.15 Vidaloka, Georgia, serif; color: var(--tinta); margin: 1.7em 0 .5em; }
+.tabla { overflow-x: auto; margin: 0 0 1.4em; } table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+caption { text-align: left; font-weight: 700; color: var(--tinta); padding-bottom: 6px; } th, td { text-align: right; padding: 8px 0 8px 14px; border-top: 1px solid var(--junta); vertical-align: bottom; } th { font-weight: 500; font-size: 1rem; line-height: 1.2; color: var(--suave); } th:first-child, td:first-child { text-align: left; padding-left: 0; } td:last-child { font-weight: 700; color: var(--tinta); }
+figure { margin: 1.4em 0; } figure svg { display: block; width: 100%; max-width: 420px; margin: 0 auto 10px; overflow: visible; } figure text { font: 500 13px Alegreya, sans-serif; fill: var(--suave); } figcaption { font-size: 1.05rem; line-height: 1.4; color: var(--suave); }

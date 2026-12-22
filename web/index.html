@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>¿Habrá bici?</title>
+<meta name="description" content="Qué estaciones de Valenbisi tendrán bici o hueco cuando llegues, con los datos de ahora y una red entrenada con tres años de histórico.">
+<meta name="theme-color" content="#f7f2e6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23fffdf7'/%3E%3Cpath d='M3 12a14 14 0 1 0 26 0z' fill='%23f2a71b'/%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%2317357f' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preload" href="fuentes/vidaloka-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css"><script type="module" src="app.js"></script>
+</head>
+<body>
+<canvas id="plano" tabindex="0" role="img" aria-label="Plano de València con las estaciones. La lista de al lado dice lo mismo en texto."></canvas>
+<main id="panel">
+  <header class="rotulo"><h1>¿Habrá bici?</h1></header>
+  <div id="pedir">
+    <div class="modos" role="radiogroup" aria-label="Qué buscas">
+      <button role="radio" aria-checked="true" data-modo="bici">Coger bici</button><button role="radio" aria-checked="false" data-modo="hueco" tabindex="-1">Dejar bici</button>
+    </div>
+    <div class="sitio">
+      <label for="buscar" class="oculto">Calle o estación</label><input id="buscar" list="nombres" placeholder="Calle o estación" autocomplete="off" enterkeyhint="search"><datalist id="nombres"></datalist>
+      <button id="cerca" title="Usar mi posición. No sale de tu dispositivo.">Cerca de mí</button>
+    </div>
+    <label class="cuando" for="rato"><span id="ratotexto">Salgo ahora</span><input id="rato" type="range" min="0" max="45" step="5" value="0"></label>
+  </div>
+  <section id="respuesta" aria-live="polite"><p class="cargando">Leyendo las estaciones…</p></section>
+  <footer><p id="fecha"></p><a href="como.html">Cómo se calcula y cuánto acierta</a></footer>
+</main>
+<div id="lupa"><button aria-label="Acercar" data-k="1.7">+</button><button aria-label="Alejar" data-k=".59">−</button></div>
+<p id="credito">Plano © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Datos de JCDecaux</p>
+</body>
+</html>

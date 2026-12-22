@@ -1,0 +1,60 @@
+@font-face { font-family: Vidaloka; src: url(fuentes/vidaloka-400.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: Alegreya; src: url(fuentes/alegreya-sans-400.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Alegreya; src: url(fuentes/alegreya-sans-500.woff2) format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: Alegreya; src: url(fuentes/alegreya-sans-700.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+:root { --tinta: #17357f; --texto: #1c2747; --suave: #55618a; --esmalte: #fffdf7; --pasta: #f7f2e6; --junta: #cfd8ec; --ocre: #f2a71b; --barro: #b63a23; color-scheme: light; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { background: var(--pasta); color: var(--texto); font: 500 1.125rem/1.4 Alegreya, system-ui, sans-serif; overflow: hidden; }
+#plano { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; display: block; }
+#plano:active { cursor: grabbing; }
+:focus-visible { outline: 3px solid var(--ocre); outline-offset: 2px; }
+#plano:focus-visible { outline-offset: -4px; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+#panel { position: fixed; left: 20px; top: 20px; bottom: 20px; width: 384px; background: var(--esmalte); display: flex; flex-direction: column; border-radius: 3px; box-shadow: 0 0 0 1px var(--junta), 0 14px 40px rgb(23 53 127 / .18); overflow: hidden; }
+/* rótulo de calle: azulejo blanco, filete doble y letra romana */
+.rotulo { margin: 10px 10px 0; padding: 13px 16px 15px; border: 2.5px solid var(--tinta); outline: 1px solid var(--tinta); outline-offset: -7px; }
+h1 { font: 400 2.35rem/1 Vidaloka, Georgia, serif; color: var(--tinta); text-align: center; }
+#pedir { padding: 16px 20px 6px; display: grid; gap: 12px; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.modos { display: grid; grid-template-columns: 1fr 1fr; border: 1.5px solid var(--tinta); border-radius: 3px; }
+.modos button { border: 0; background: none; min-height: 44px; color: var(--tinta); font-weight: 700; }
+.modos button[aria-checked=true] { background: var(--tinta); color: var(--esmalte); }
+.sitio { display: flex; gap: 8px; }
+#buscar { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 1.5px solid var(--junta); border-radius: 3px; background: #fff; }
+#buscar::placeholder { color: var(--suave); opacity: 1; }
+#cerca { min-height: 44px; padding: 0 12px; border: 1.5px solid var(--junta); border-radius: 3px; background: #fff; color: var(--tinta); white-space: nowrap; }
+#cerca:hover, #lupa button:hover { border-color: var(--tinta); }
+.cuando { display: grid; }
+#rato { width: 100%; height: 32px; accent-color: var(--tinta); }
+#respuesta { flex: 1; overflow-y: auto; padding: 4px 10px 10px; scrollbar-width: thin; scrollbar-color: var(--junta) transparent; }
+#respuesta > p { padding: 6px 10px; }
+.cargando, .nota { color: var(--suave); }
+.lista { list-style: none; padding: 0; }
+.lista button { width: 100%; display: grid; grid-template-columns: 46px 1fr; gap: 12px; align-items: center; text-align: left; background: none; border: 0; border-top: 1px solid var(--junta); padding: 11px 10px; }
+.lista li:first-child button { border-top: 0; }
+.lista button:hover, .lista button[aria-expanded=true] { background: #f1f4fb; }
+.gota { width: 46px; height: 46px; border-radius: 50%; border: 2.5px solid var(--tinta); display: grid; place-items: center; font: 400 1.35rem/1 Vidaloka, serif; color: var(--tinta); background: linear-gradient(to top, var(--color) var(--nivel), #fff var(--nivel)); text-shadow: 0 0 4px #fff, 0 0 4px #fff, 0 0 2px #fff; }
+.lista b { display: block; line-height: 1.2; }
+.lista small { display: block; font-size: 1rem; line-height: 1.3; color: var(--suave); }
+.lista .dicho { color: var(--tinta); font-weight: 700; }
+.lista .mal { color: var(--barro); }
+.detalle { padding: 2px 10px 16px 68px; background: #f1f4fb; }
+.detalle svg { display: block; width: 100%; height: auto; overflow: visible; }
+.detalle text { font: 500 14px Alegreya, sans-serif; fill: var(--suave); }
+.detalle p { font-size: 1rem; color: var(--suave); }
+footer { border-top: 1px solid var(--junta); padding: 10px 20px 12px; font-size: 1rem; color: var(--suave); }
+a { color: var(--tinta); text-underline-offset: .2em; }
+#lupa { position: fixed; right: 20px; bottom: 48px; display: grid; gap: 6px; }
+#lupa button { width: 44px; height: 44px; border: 1.5px solid var(--junta); border-radius: 3px; background: var(--esmalte); color: var(--tinta); font-size: 1.5rem; line-height: 1; }
+#credito { position: fixed; right: 20px; bottom: 14px; font-size: .9rem; background: rgb(255 253 247 / .85); padding: 1px 6px; }
+
+@media (max-width: 760px) {
+  #panel { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 58dvh; border-radius: 0; }
+  .rotulo { margin: 8px 8px 0; padding: 8px 10px 9px; outline-offset: -5px; } h1 { font-size: 1.6rem; }
+  #pedir { padding: 10px 14px 2px; gap: 8px; } #respuesta { padding: 0 4px 6px; } footer { padding: 6px 14px max(8px, env(safe-area-inset-bottom)); }
+  .cuando { grid-template-columns: auto 1fr; gap: 12px; align-items: center; } #ratotexto { min-width: 9.2em; }
+  #lupa { display: none; } #credito { top: 6px; right: 6px; bottom: auto; }
+}
