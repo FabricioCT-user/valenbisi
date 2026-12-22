@@ -41,7 +41,7 @@ Por qué funciona está en la [exploración del histórico](docs/exploracion.md)
 
 ### Lo que se probó y no ayudó
 
-Con árboles (LightGBM) se añadieron por separado las cinco estaciones más cercanas, la tendencia de la última hora, los festivos y el tiempo que hacía. Ninguno mejoró de verdad el error en bicis en 2025, y sus probabilidades quedaron por detrás de las de la red (0,047 frente a 0,042 a 30 minutos). Las tablas, por franja y tipo de estación, están en la [evaluación](docs/evaluacion.md).
+Con árboles (LightGBM) se añadieron por separado las cinco estaciones más cercanas, la tendencia de la última hora, los festivos y el tiempo que hacía. Ninguno mejoró de verdad el error en bicis en 2025, y sus probabilidades quedaron por detrás de las de la red (0,047 frente a 0,042 a 30 minutos). Las tablas, por franja y tipo de estación, están en la [evaluación](docs/evaluacion.md), y el resumen del modelo, en su [ficha](docs/ficha.md).
 
 ## Datos
 

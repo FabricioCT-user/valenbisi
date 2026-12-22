@@ -31,7 +31,7 @@ El modelo mejora a «igual que ahora» un 2,5 % a 30 minutos y un 7 % a 60. Es u
 
 ## Estado (22 de diciembre de 2026)
 
-Fases 0, 2, 3, 4 y 5 hechas: [exploración](docs/exploracion.md), una red que predice en el navegador y el mapa. La 1 está pendiente: la fuente principal lleva días parada y la reserva congela la fecha, así que el recolector guardaba muy poco; ahora acepta la reserva si sus bicis siguen cambiando. Queda la 6.
+Fases 0, 2, 3, 4 y 5 hechas: [exploración](docs/exploracion.md), una red que predice en el navegador y el mapa. La 1 está pendiente: la fuente principal lleva días parada y la reserva congela la fecha, así que el recolector guardaba muy poco; ahora acepta la reserva si sus bicis siguen cambiando. De la 6 queda publicar la versión.
 
 ## Riesgos
 
