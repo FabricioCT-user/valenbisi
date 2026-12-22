@@ -51,7 +51,18 @@ a { color: var(--tinta); text-underline-offset: .2em; }
 #lupa button { width: 44px; height: 44px; border: 1.5px solid var(--junta); border-radius: 3px; background: var(--esmalte); color: var(--tinta); font-size: 1.5rem; line-height: 1; }
 #credito { position: fixed; right: 20px; bottom: 14px; font-size: .9rem; background: rgb(255 253 247 / .85); padding: 1px 6px; }
 
+[hidden] { display: none !important; }
+#verdia { background: none; border: 0; padding: 0; min-height: 32px; color: var(--tinta); text-decoration: underline; text-underline-offset: .2em; }
+#dia { flex: 1; overflow-y: auto; padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 14px; }
+#dia .modos { grid-template-columns: repeat(3, 1fr); }
+#reloj { font: 400 4.6rem/1 Vidaloka, Georgia, serif; color: var(--tinta); text-align: center; font-variant-numeric: lining-nums tabular-nums; }
+.marcha { display: flex; gap: 14px; align-items: center; } #hora { flex: 1; min-width: 0; height: 44px; accent-color: var(--tinta); }
+#marcha, #volver { min-height: 44px; min-width: 88px; border: 1.5px solid var(--tinta); border-radius: 3px; background: #fff; color: var(--tinta); font-weight: 700; }
+#movimiento { flex: 1; } #movimiento h2 { font: 700 1.05rem/1.3 Alegreya, sans-serif; color: var(--tinta); margin: 0; } #movimiento ul { list-style: none; padding: 0; margin: 2px 0 14px; min-height: 5.1rem; }
+#movimiento li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 @media (max-width: 760px) {
+  #dia { padding: 10px 14px 14px; gap: 8px; } #reloj { font-size: 2.6rem; } #movimiento { display: grid; grid-template: auto auto / 1fr 1fr; grid-auto-flow: column; gap: 0 14px; font-size: 1rem; } #movimiento ul { margin-bottom: 4px; }
   #panel { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 58dvh; border-radius: 0; }
   .rotulo { margin: 8px 8px 0; padding: 8px 10px 9px; outline-offset: -5px; } h1 { font-size: 1.6rem; }
   #pedir { padding: 10px 14px 2px; gap: 8px; } #respuesta { padding: 0 4px 6px; } footer { padding: 6px 14px max(8px, env(safe-area-inset-bottom)); }

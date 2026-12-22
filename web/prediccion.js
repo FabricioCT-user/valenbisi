@@ -27,6 +27,12 @@ export class Prediccion {
   }
   habitual(i, t) { return this.m.habitual[i][t.tipo * 48 + t.franja] / 999; }
 
+  /** Ocupación habitual (0 a 1) a un minuto del día, sin saltos entre medias horas. */
+  normal(estacion, tipo, minuto) {
+    const i = this.indice.get(estacion); if (i === undefined) return null; const f = minuto / 30, a = Math.floor(f) % 48, k = f - Math.floor(f), h = this.m.habitual[i];
+    return (h[tipo * 48 + a] * (1 - k) + h[tipo * 48 + (a + 1) % 48] * k) / 999;
+  }
+
   /** ahora: Map estación -> [bicis, huecos]. Se guarda y se calcula cuánto se aparta hoy cada una de lo habitual. */
   poner(ahora, ms) {
     const t = enValencia(ms); this.ms = ms; this.ahora = ahora; this.t = t;

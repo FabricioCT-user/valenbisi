@@ -24,7 +24,17 @@
     <label class="cuando" for="rato"><span id="ratotexto">Salgo ahora</span><input id="rato" type="range" min="0" max="45" step="5" value="0"></label>
   </div>
   <section id="respuesta" aria-live="polite"><p class="cargando">Leyendo las estaciones…</p></section>
-  <footer><p id="fecha"></p><a href="como.html">Cómo se calcula y cuánto acierta</a></footer>
+  <section id="dia" hidden>
+    <p id="reloj" aria-hidden="true">00:00</p>
+    <div class="modos" role="radiogroup" aria-label="Tipo de día">
+      <button role="radio" aria-checked="true" data-tipo="0">Laborable</button><button role="radio" aria-checked="false" data-tipo="1" tabindex="-1">Sábado</button><button role="radio" aria-checked="false" data-tipo="2" tabindex="-1">Festivo</button>
+    </div>
+    <div class="marcha"><button id="marcha">Pausa</button><label for="hora" class="oculto">Hora del día</label><input id="hora" type="range" min="0" max="1435" step="5" value="360"></div>
+    <div id="movimiento"></div>
+    <p class="nota">Lo habitual entre 2022 y 2024. Cada círculo se llena según las bicis que suele haber.</p>
+    <button id="volver">Volver a buscar</button>
+  </section>
+  <footer><p id="fecha"></p><p><button id="verdia">Ver un día entero en la ciudad</button></p><a href="como.html">Cómo se calcula y cuánto acierta</a></footer>
 </main>
 <div id="lupa"><button aria-label="Acercar" data-k="1.7">+</button><button aria-label="Alejar" data-k=".59">−</button></div>
 <p id="credito">Plano © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Datos de JCDecaux</p>

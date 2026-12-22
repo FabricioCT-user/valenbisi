@@ -52,11 +52,11 @@ export class Mapa {
     const c = this.c, r = this.radio(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(this.fondo, 0, 0); c.setTransform(this.d, 0, 0, this.d, 0, 0);
     const orden = [...this.puntos].sort((a, b) => !!a.orden - !!b.orden || a.elegida - b.elegida);
     for (const p of orden) this.estacion(p, r);
-    if (this.aqui) this.chincheta(this.aqui);
+    if (this.aqui && !this.neutro) this.chincheta(this.aqui);
   }
   estacion(p, base) {
     const [x, y] = this.aPantalla(p.xy), destaca = p.orden || p.elegida, r = destaca ? Math.max(13, base * 1.25) : base; if (x < -40 || y < -40 || x > this.w + 40 || y > this.h + 40) return;
-    const c = this.c, mal = p.meta < .5; c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = VIDRIO; c.fill();
+    const c = this.c, mal = !this.neutro && p.meta < .5; c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = VIDRIO; c.fill();
     if (p.meta >= 0) { c.save(); c.clip(); c.fillStyle = mal ? BARRO : OCRE; c.fillRect(x - r, y + r - 2 * r * p.nivel, 2 * r, 2 * r); c.restore(); }
     c.beginPath(); c.arc(x, y, r, 0, 7); c.lineWidth = p.elegida ? 3.5 : destaca ? 2.5 : 1.4; c.strokeStyle = mal && !destaca ? BARRO : TINTA; c.stroke();
     if (p.orden) { c.font = `${Math.round(r * 1.25)}px Vidaloka, serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 3.5; c.strokeStyle = VIDRIO; c.strokeText(p.orden, x, y + 1); c.fillStyle = TINTA; c.fillText(p.orden, x, y + 1); }

@@ -7,7 +7,7 @@ Un mapa que dice qué estaciones de Valenbisi tendrán bici, o hueco para dejarl
 
 ![Mapa de València con las estaciones y las cinco mejores cerca de la plaza del Ayuntamiento](docs/img/web.webp)
 
-Cada círculo se llena según la probabilidad. Tocas dónde estás, dices cuándo sales y la lista cuenta también el paseo hasta cada estación.
+Cada círculo se llena según la probabilidad. Tocas dónde estás, dices cuándo sales y la lista cuenta también el paseo hasta cada estación. También puedes ver un día entero: cómo se vacían los barrios por la mañana mientras se llenan el centro y las universidades.
 
 ## Cuánto acierta
 

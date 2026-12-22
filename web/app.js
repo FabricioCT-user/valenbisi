@@ -16,6 +16,7 @@ const cuantas = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
 function momento(e) { return est.modo === 'bici' ? est.rato + minutosAndando(e.metros) : est.rato; }
 function calcular() {
+  if (est.dia) return;
   for (const e of est.estaciones) {
     e.metros = Math.hypot(e.xy[0] - est.aqui[0], e.xy[1] - est.aqui[1]); const v = est.ahora.get(e.id);
     // en el plano, todas a la misma hora: la de salir o llegar. En la lista, contando el paseo.
@@ -49,7 +50,7 @@ function fila(e) {
 }
 
 function pintar() {
-  if (!est.red || !est.ahora) return; calcular(); const r = $('#respuesta'), alto = r.scrollTop; r.textContent = '';
+  if (!est.red || !est.ahora || est.dia) return; calcular(); const r = $('#respuesta'), alto = r.scrollTop; r.textContent = '';
   const p = document.createElement('p'); p.className = 'nota'; p.textContent = est.mejores.length ? `Las mejores cerca de ${est.donde}` : 'Aquí no hay estaciones a menos de 20 minutos a pie. Prueba más cerca de la ciudad.'; r.append(p);
   const ul = document.createElement('ul'); ul.className = 'lista'; if (est.suelta) ul.append(fila(est.suelta)); est.mejores.forEach((e) => ul.append(fila(e))); r.append(ul); r.scrollTop = alto;
 }
@@ -68,9 +69,36 @@ function fecha() {
   $('#fecha').textContent = `${bicis.toLocaleString('es-ES', { useGrouping: 'always' })} bicis aparcadas en la ciudad, ${m < 1 ? 'dato de ahora mismo' : `dato de hace ${m} min`}.`;
 }
 
+/** Un grupo de botones que se comporta como botones de radio: uno marcado, flechas para cambiar. */
+function opciones(sel, al) {
+  const v = [...document.querySelectorAll(sel)], pon = (b) => { v.forEach((x) => { x.setAttribute('aria-checked', x === b); x.tabIndex = x === b ? 0 : -1; }); al(b); };
+  v.forEach((b, i) => { b.onclick = () => pon(b); b.onkeydown = (e) => { const s = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (s) { e.preventDefault(); const n = v[(i + s + v.length) % v.length]; pon(n); n.focus(); } }; });
+}
+
+/** Un día normal de la ciudad: las mismas estaciones, llenas según lo que suele haber a cada hora. */
+function unDia() {
+  const d = { min: 360, tipo: 0, corre: false }, hora = $('#hora'); let antes = 0, ultima = -1;
+  const poner = () => {
+    const m = Math.floor(d.min / 5) * 5, t = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; $('#reloj').textContent = t; hora.value = m; hora.setAttribute('aria-valuetext', t);
+    for (const e of est.estaciones) e.meta = est.red.normal(e.id, d.tipo, d.min) ?? -1;
+    const q = Math.floor(d.min / 30) + d.tipo * 48; if (q === ultima) return; ultima = q;   // la lista cambia cada media hora, para que dé tiempo a leerla
+    const v = est.estaciones.filter((e) => e.meta >= 0).map((e) => [e.nombre, est.red.normal(e.id, d.tipo, (d.min + 60) % 1440) - e.meta]).sort((a, b) => b[1] - a[1]), li = (x) => { const l = document.createElement('li'); l.textContent = x[0]; return l; };
+    $('#movimiento').innerHTML = '<h2>Se están llenando</h2><ul></ul><h2>Se están vaciando</h2><ul></ul>'; const u = document.querySelectorAll('#movimiento ul'), nada = ['Casi ninguna'];
+    const sube = v.filter((x) => x[1] > .03).slice(0, 3), baja = v.filter((x) => x[1] < -.03).slice(-3).reverse(); u[0].append(...(sube.length ? sube : [nada]).map(li)); u[1].append(...(baja.length ? baja : [nada]).map(li));
+  };
+  const marcha = (si) => { d.corre = si; antes = performance.now(); $('#marcha').textContent = si ? 'Pausa' : 'Seguir'; if (si) requestAnimationFrame(anda); };
+  const anda = (t) => { if (!d.corre || !est.dia) return; d.min = (d.min + Math.min(100, t - antes) * .036) % 1440; antes = t; poner(); requestAnimationFrame(anda); };   // un día en 40 segundos
+  const abrir = (si) => {
+    est.dia = si; est.mapa.neutro = si; est.mapa.sucio = true; for (const s of ['#pedir', '#respuesta', 'footer']) $(s).hidden = si; $('#dia').hidden = !si;
+    if (!si) { d.corre = false; pintar(); encuadrar(); $('#verdia').focus(); return; }
+    for (const e of est.estaciones) { e.orden = 0; e.elegida = false; } ultima = -1; poner(); margenes(); est.mapa.encajar(est.estaciones.filter((e) => e.metros < 9000).map((e) => e.xy)); marcha(!matchMedia('(prefers-reduced-motion: reduce)').matches); $('#marcha').focus();
+  };
+  opciones('[data-tipo]', (b) => { d.tipo = +b.dataset.tipo; poner(); }); hora.oninput = () => { marcha(false); d.min = +hora.value; poner(); };
+  $('#marcha').onclick = () => marcha(!d.corre); $('#verdia').onclick = () => abrir(true); $('#volver').onclick = () => abrir(false);
+}
+
 function mandos() {
-  const modos = [...document.querySelectorAll('[data-modo]')], pon = (b) => { est.modo = b.dataset.modo; modos.forEach((x) => { x.setAttribute('aria-checked', x === b); x.tabIndex = x === b ? 0 : -1; }); rato(); pintar(); };
-  modos.forEach((b, i) => { b.onclick = () => pon(b); b.onkeydown = (e) => { if (e.key.startsWith('Arrow')) { e.preventDefault(); pon(modos[1 - i]); modos[1 - i].focus(); } }; });
+  opciones('[data-modo]', (b) => { est.modo = b.dataset.modo; rato(); pintar(); });
   const rato = () => { const n = est.rato = +$('#rato').value, v = est.modo === 'bici' ? 'Salgo' : 'Llego'; $('#ratotexto').textContent = n ? `${v} dentro de ${n} min` : `${v} ahora`; $('#rato').setAttribute('aria-valuetext', $('#ratotexto').textContent); };
   $('#rato').oninput = () => { rato(); pintar(); };
   $('#nombres').append(...est.estaciones.map((e) => new Option(e.nombre)));
@@ -89,8 +117,8 @@ async function empezar() {
   const [plano, lista, modelo] = await Promise.all(['plano.json', 'estaciones.json', 'modelo.json'].map(async (f) => (await fetch(f)).json()));
   est.estaciones = lista.map(([id, nombre, lat, lon]) => ({ id, nombre, xy: aMetros(lat, lon), nivel: 0, meta: -1, metros: 0, p: null, orden: 0, elegida: false }));
   est.red = new Prediccion(modelo);
-  est.mapa = new Mapa($('#plano'), plano, (s, xy) => { if (s) { est.elegida = est.elegida === s.id ? null : s.id; pintar(); $('#respuesta [aria-expanded=true]')?.scrollIntoView({ block: 'nearest' }); } else ir(xy, 'el punto marcado'); });
-  est.mapa.puntos = est.estaciones; mandos(); await leer(); margenes(); if (est.mejores) encuadrar(false); addEventListener('resize', margenes);
+  est.mapa = new Mapa($('#plano'), plano, (s, xy) => { if (est.dia) return; if (s) { est.elegida = est.elegida === s.id ? null : s.id; pintar(); $('#respuesta [aria-expanded=true]')?.scrollIntoView({ block: 'nearest' }); } else ir(xy, 'el punto marcado'); });
+  est.mapa.puntos = est.estaciones; mandos(); unDia(); await leer(); margenes(); if (est.mejores) encuadrar(false); addEventListener('resize', () => { margenes(); if (est.dia) est.mapa.encajar(est.estaciones.map((e) => e.xy), .2, false); });
   setInterval(() => { if (!document.hidden) leer(); }, 6e4); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - est.hora > 9e4) leer(); });
   window.bici = est; document.documentElement.dataset.listo = '1';
 }
