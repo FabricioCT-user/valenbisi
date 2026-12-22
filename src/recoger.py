@@ -4,6 +4,7 @@
 Uso: recoger.py CARPETA_DE_DATOS
 """
 import csv
+import hashlib
 import http.client
 import json
 import sys
@@ -40,13 +41,33 @@ def descargar_reserva():
             descargar(RESERVA + 'station_status.json', intentos=1))
 
 
-def convertir_reserva(informacion, estado, ahora):
-    """Pasa el GBFS de JCDecaux al formato del Ayuntamiento, solo si está al día."""
+def se_mueve(carpeta, estado, ahora):
+    """¿Ha cambiado el número de bicis de la reserva en la última hora?
+
+    JCDecaux puede seguir actualizando las bicis con `last_reported` congelado (visto en diciembre de 2026), así que
+    la fecha no basta. Se guarda una huella de lo último visto; la primera vez no se puede saber y se dice que no.
+    """
+    cuentas = sorted((e['station_id'], e['num_bikes_available'], e['num_docks_available'])
+                     for e in estado['data']['stations'])
+    huella = hashlib.sha1(json.dumps(cuentas).encode()).hexdigest()
+    fichero = carpeta / 'reserva_vista.json'
+    vista = json.loads(fichero.read_text(encoding='utf-8')) if fichero.exists() else None
+    if vista is None or vista['huella'] != huella:
+        vista = {'huella': huella, 'cambio': int(ahora.timestamp()) if vista else None}
+        carpeta.mkdir(parents=True, exist_ok=True)
+        fichero.write_text(json.dumps(vista) + '\n', encoding='utf-8')
+    return vista['cambio'] is not None and ahora.timestamp() - vista['cambio'] < FRESCO.total_seconds()
+
+
+def convertir_reserva(informacion, estado, ahora, viva=False):
+    """Pasa el GBFS de JCDecaux al formato del Ayuntamiento, solo si está al día (o `viva`: sus bicis cambian)."""
     catalogo = {e['station_id']: e for e in informacion['data']['stations']}
     activas = [e for e in estado['data']['stations'] if e['is_installed'] and e['station_id'] in catalogo]
     al_dia = sum(ahora.timestamp() - e['last_reported'] < FRESCO.total_seconds() for e in activas)
-    if al_dia < MINIMO_ESTACIONES:
+    if al_dia < MINIMO_ESTACIONES and not viva:
         raise ValueError(f'solo {al_dia} estaciones al día')
+    # con las fechas congeladas, el momento de la foto es el de la descarga
+    congeladas = al_dia < MINIMO_ESTACIONES
     features = []
     for e in activas:
         c = catalogo[e['station_id']]
@@ -55,7 +76,7 @@ def convertir_reserva(informacion, estado, ahora):
             'properties': {'number': int(e['station_id']), 'name': c['name'], 'address': c['address'],
                            'available': e['num_bikes_available'], 'free': e['num_docks_available'],
                            'open': 'T' if e['is_renting'] else 'F', 'total': c['capacity'],
-                           'update_jcd': e['last_reported'] * 1000}})
+                           'update_jcd': (int(ahora.timestamp()) if congeladas else e['last_reported']) * 1000}})
     return {'features': features}
 
 
@@ -135,7 +156,8 @@ def ejecutar(carpeta, ahora=None):
         print(f'::warning::la fuente no responde bien: {e!r}')
     if parada:
         try:
-            foto = convertir_reserva(*descargar_reserva(), ahora)
+            informacion, estado = descargar_reserva()
+            foto = convertir_reserva(informacion, estado, ahora, se_mueve(carpeta, estado, ahora))
             print('reserva:', 'foto guardada' if guardar(carpeta, foto, reserva=True) else 'sin cambios')
         except errores as e:
             print(f'::warning::la reserva tampoco sirve: {e!r}')

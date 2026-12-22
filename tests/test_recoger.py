@@ -56,6 +56,23 @@ class Recoger(unittest.TestCase):
             lineas = [x for f in carpeta.glob('2*.csv') for x in f.read_text().splitlines()]
             self.assertEqual(sum(x.endswith(',5,15,1') for x in lineas), 2 * 249)
 
+    def test_reserva_con_fecha_congelada(self):
+        """Las bicis cambian aunque last_reported no: vale mientras se mueva, y nunca a la primera."""
+        inicio = datetime(2026, 12, 22, tzinfo=timezone.utc)
+        self.reserva.side_effect = None
+        with tempfile.TemporaryDirectory() as tmp, mock.patch('builtins.print'), \
+                mock.patch.object(recoger, 'descargar', side_effect=OSError('caída')):
+            carpeta = Path(tmp)
+            fotos = lambda: len((carpeta / 'reserva.csv').read_text().splitlines()) - 1 if (carpeta / 'reserva.csv').exists() else 0
+            #        minuto, bicis de la estación 7, fotos guardadas
+            for minuto, bicis, total in ((0, 5, 0), (15, 5, 0), (30, 6, 1), (45, 6, 2), (100, 6, 2), (115, 4, 3)):
+                informacion, estado = gbfs(int(inicio.timestamp()) - 20 * 3600)
+                estado['data']['stations'][6]['num_bikes_available'] = bicis
+                self.reserva.return_value = (informacion, estado)
+                recoger.ejecutar(carpeta, inicio + timedelta(minutes=minuto))
+                self.assertEqual(fotos(), total, minuto)
+            self.assertIn('2026-12-22T01:55:00Z,7,4,15,1', (carpeta / '2026-12-22.csv').read_text())
+
     def test_reserva_no_se_usa_si_hay_datos_recientes(self):
         ahora = datetime.fromtimestamp(1797270987, timezone.utc) + timedelta(minutes=10)
         with tempfile.TemporaryDirectory() as tmp, mock.patch('builtins.print'):
