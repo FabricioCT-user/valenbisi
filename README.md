@@ -71,3 +71,5 @@ python3 -m unittest discover -s tests
 ```
 
 El plano es © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Proyecto independiente, sin relación con Valenbisi, JCDecaux ni el Ayuntamiento.
+
+Las tipografías, Vidaloka y Alegreya Sans, llevan licencia [OFL](web/fuentes/LICENCIAS-OFL.txt).
