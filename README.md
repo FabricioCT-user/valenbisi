@@ -9,6 +9,8 @@ Un mapa que dice qué estaciones de Valenbisi tendrán bici, o hueco para dejarl
 
 Cada círculo se llena según la probabilidad. Tocas dónde estás, dices cuándo sales y la lista cuenta también el paseo hasta cada estación. También puedes ver un día entero: cómo se vacían los barrios por la mañana mientras se llenan el centro y las universidades.
 
+![Un laborable normal, de las 5 de la mañana a medianoche](docs/img/dia.webp)
+
 ## Cuánto acierta
 
 Una red pequeña (`src/red.py`) entrenada con 2022-2024 y medida una vez con 2025. Error al decir si habrá bici (Brier, 0 es perfecto):
