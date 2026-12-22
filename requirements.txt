@@ -2,3 +2,4 @@ lightgbm
 numpy
 pandas
 pyarrow
+matplotlib

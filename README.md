@@ -3,7 +3,26 @@
 [![Tests](https://github.com/FabricioCT-user/valenbisi/actions/workflows/tests.yml/badge.svg)](https://github.com/FabricioCT-user/valenbisi/actions/workflows/tests.yml)
 [![Recoger datos](https://github.com/FabricioCT-user/valenbisi/actions/workflows/recoger.yml/badge.svg)](https://github.com/FabricioCT-user/valenbisi/actions/workflows/recoger.yml)
 
-Predicción de la disponibilidad de las estaciones de Valenbisi a 30 y 60 minutos. En construcción: ahora mismo solo recoge el histórico (ver [PLAN.md](PLAN.md)).
+Un mapa que dice qué estaciones de Valenbisi tendrán bici, o hueco para dejarla, cuando llegues. Lee las estaciones en directo y predice en el propio navegador, sin servidor.
+
+![Mapa de València con las estaciones y las cinco mejores cerca de la plaza del Ayuntamiento](docs/img/web.webp)
+
+Cada círculo se llena según la probabilidad. Tocas dónde estás, dices cuándo sales y la lista cuenta también el paseo hasta cada estación.
+
+## Cuánto acierta
+
+Una red pequeña (`src/red.py`) entrenada con 2022-2024 y medida una vez con 2025. Error al decir si habrá bici (Brier, 0 es perfecto):
+
+| Dentro de | Suponer que nada cambia | Frecuencia histórica | Red |
+|---|---|---|---|
+| 15 min | 0,041 | 0,033 | **0,031** |
+| 30 min | 0,062 | 0,046 | **0,042** |
+| 45 min | 0,075 | 0,053 | **0,048** |
+| 60 min | 0,084 | 0,058 | **0,052** |
+
+La frecuencia histórica es lo que solía pasar con esas mismas bicis, a esa hora y en ese tipo de día. Las probabilidades están bien calibradas: cuando dice «7 de cada 10», ocurre 7 de cada 10. No sabe qué tiempo hace ni cuándo pasa el camión de reparto.
+
+Por qué funciona está en la [exploración del histórico](docs/exploracion.md): lo que pasó en los últimos minutos casi no ayuda, y la curva habitual de cada estación sí.
 
 ## Datos
 
@@ -19,7 +38,7 @@ Cada 15 minutos, GitHub Actions guarda una foto de las estaciones en la rama `da
 
 Fuente: [Valenbisi, disponibilidad](https://opendata.vlci.valencia.es/dataset/valenbisi-disponibilitat-valenbisi-dsiponibilidad), portal de datos abiertos del Ajuntament de València, licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es).
 
-Reserva: si esa fuente falla o lleva más de una hora parada, la foto sale del [GBFS de JCDecaux](https://api.cyclocity.fr/contracts/valence/gbfs/gbfs.json), con [licencia abierta de JCDecaux](https://developer.jcdecaux.com/#/opendata/licence), siempre que esté al día. Los momentos de esas fotos se apuntan en `reserva.csv`.
+Reserva: si esa fuente falla o lleva más de una hora parada, la foto sale del [GBFS de JCDecaux](https://api.cyclocity.fr/contracts/valence/gbfs/gbfs.json), con [licencia abierta de JCDecaux](https://developer.jcdecaux.com/#/opendata/licence), siempre que esté al día o que sus bicis sigan cambiando (a veces congela la fecha, pero no el dato). Los momentos de esas fotos se apuntan en `reserva.csv`.
 
 ## Histórico y modelos
 
@@ -30,10 +49,22 @@ pip install -r requirements.txt
 python3 src/referencias.py ../valenbisi-historico
 ```
 
+La red de la web necesita además `torch` y el catálogo de estaciones (rama `datos`):
+
+```sh
+python3 src/red.py ../valenbisi-historico estaciones.csv web/modelo.json   # entrena, mide y exporta
+python3 src/nombres.py estaciones.csv web/estaciones.json
+python3 src/calles.py osm.json web/plano.json                              # la consulta está en el propio archivo
+```
+
 ## Uso
 
 ```sh
+python3 -m http.server -d web       # la web, en http://localhost:8000
+node --test tests/web.test.mjs      # la web calcula lo mismo que Python
 python3 src/recoger.py datos        # guarda una foto
 python3 src/cobertura.py datos      # cuántas fotos faltan
 python3 -m unittest discover -s tests
 ```
+
+El plano es © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL). Proyecto independiente, sin relación con Valenbisi, JCDecaux ni el Ayuntamiento.
