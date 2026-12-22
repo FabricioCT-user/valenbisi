@@ -64,6 +64,7 @@ python3 src/calles.py osm.json web/plano.json                              # la 
 ```sh
 python3 -m http.server -d web       # la web, en http://localhost:8000
 node --test tests/web.test.mjs      # la web calcula lo mismo que Python
+python3 tests/navegador.py          # la web entera en Firefox, con el API simulado (pide selenium)
 python3 src/recoger.py datos        # guarda una foto
 python3 src/cobertura.py datos      # cuántas fotos faltan
 python3 -m unittest discover -s tests

@@ -2,7 +2,7 @@
 export const CENTRO = [39.47, -0.37], KX = 111320 * Math.cos(CENTRO[0] * Math.PI / 180), KY = 110574;
 export const aMetros = (lat, lon) => [(lon - CENTRO[1]) * KX, (CENTRO[0] - lat) * KY];
 const C = { fondo: '#f7f2e6', parque: '#d3e0c3', mar: '#bfd4ea', agua: '#a9c6e4', calle: '#a9bade', media: '#6d8bc8', grande: '#33559f' };
-const TINTA = '#17357f', OCRE = '#f2a71b', BARRO = '#c4452c', VIDRIO = '#fffdf7', LIMITE = [-6500, -5600, 6600, 5600];
+const TINTA = '#17357f', OCRE = '#f2a71b', BARRO = '#b63a23', VIDRIO = '#fffdf7', LIMITE = [-6500, -5600, 6600, 5600];
 
 function camino(lineas, cerrar) {
   const p = new Path2D();
@@ -10,13 +10,19 @@ function camino(lineas, cerrar) {
   return p;
 }
 
+const QUIETO = matchMedia('(prefers-reduced-motion: reduce)');
+
 export class Mapa {
   constructor(lienzo, plano, alTocar) {
     this.l = lienzo; this.c = lienzo.getContext('2d'); this.fondo = document.createElement('canvas'); this.alTocar = alTocar;
     this.p = Object.fromEntries(Object.entries(plano).map(([k, v]) => [k, camino(v, ['parque', 'agua', 'mar', 'tierra'].includes(k))]));
     this.v = { x: 0, y: 0, z: .1 }; this.puntos = []; this.margen = [0, 0, 0, 0]; this.sucio = true; this.manos();
-    new ResizeObserver(() => this.medir()).observe(lienzo); this.medir(); const bucle = () => { requestAnimationFrame(bucle); this.cuadro(); }; bucle();
+    new ResizeObserver(() => this.medir()).observe(lienzo); this.medir();
   }
+  /** Solo se dibuja cuando algo cambia: en reposo no gasta. */
+  pedir() { if (!this.cola) this.cola = requestAnimationFrame(() => { this.cola = 0; this.cuadro(); }); }
+  get sucio() { return this.manchado; }
+  set sucio(v) { this.manchado = v; if (v) this.pedir(); }
   medir() {
     const d = Math.min(2, devicePixelRatio || 1), w = this.l.clientWidth, h = this.l.clientHeight; if (!w || !h) return;
     this.d = d; this.w = w; this.h = h; for (const k of [this.l, this.fondo]) { k.width = w * d; k.height = h * d; } this.sucio = true;
@@ -28,8 +34,8 @@ export class Mapa {
     this.volar({ x: (x0 + x1) / 2 + (r - i) / 2 / z, y: (y0 + y1) / 2 + (b - a) / 2 / z, z }, suave);
   }
   volar(a, suave = true) {
-    if (!suave || matchMedia('(prefers-reduced-motion: reduce)').matches) { this.v = this.freno(a); this.vuelo = null; this.sucio = true; return; }
-    this.vuelo = { de: { ...this.v }, a: this.freno(a), t: performance.now() };
+    if (!suave || QUIETO.matches) { this.v = this.freno(a); this.vuelo = null; this.sucio = true; return; }
+    this.vuelo = { de: { ...this.v }, a: this.freno(a), t: performance.now() }; this.pedir();
   }
   freno(v) { const z = Math.min(.9, Math.max(.03, v.z)); return { z, x: Math.min(LIMITE[2], Math.max(LIMITE[0], v.x)), y: Math.min(LIMITE[3], Math.max(LIMITE[1], v.y)) }; }
   aPantalla([x, y]) { return [(x - this.v.x) * this.v.z + this.w / 2, (y - this.v.y) * this.v.z + this.h / 2]; }
@@ -47,16 +53,16 @@ export class Mapa {
   cuadro() {
     if (!this.w) return; const ahora = performance.now();
     if (this.vuelo) { const { de, a, t } = this.vuelo, k = Math.min(1, (ahora - t) / 550), s = 1 - (1 - k) ** 3; this.v = { x: de.x + (a.x - de.x) * s, y: de.y + (a.y - de.y) * s, z: de.z * (a.z / de.z) ** s }; this.sucio = true; if (k === 1) this.vuelo = null; }
-    let mueve = false; for (const p of this.puntos) { const f = p.meta - p.nivel; if (Math.abs(f) > .004) { p.nivel += f * .18; mueve = true; } else p.nivel = p.meta; }
-    if (!this.sucio && !mueve) return; if (this.sucio) this.pintarFondo(); this.sucio = false;
+    let mueve = false; for (const p of this.puntos) { const n = Math.max(0, p.meta), f = n - p.nivel; if (Math.abs(f) > .004 && !QUIETO.matches) { p.nivel += f * .18; mueve = true; } else if (f) { p.nivel = n; mueve = true; } }
+    if (this.vuelo || mueve) this.pedir(); if (!this.sucio && !mueve) return; if (this.sucio) this.pintarFondo(); this.sucio = false;
     const c = this.c, r = this.radio(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(this.fondo, 0, 0); c.setTransform(this.d, 0, 0, this.d, 0, 0);
-    const orden = [...this.puntos].sort((a, b) => !!a.orden - !!b.orden || a.elegida - b.elegida);
+    const orden = [...this.puntos].sort((a, b) => a.elegida - b.elegida || (b.orden || 99) - (a.orden || 99));
     for (const p of orden) this.estacion(p, r);
     if (this.aqui && !this.neutro) this.chincheta(this.aqui);
   }
   estacion(p, base) {
     const [x, y] = this.aPantalla(p.xy), destaca = p.orden || p.elegida, r = destaca ? Math.max(13, base * 1.25) : base; if (x < -40 || y < -40 || x > this.w + 40 || y > this.h + 40) return;
-    const c = this.c, mal = !this.neutro && p.meta < .5; c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = VIDRIO; c.fill();
+    const c = this.c, mal = !this.neutro && p.meta >= 0 && p.meta < .5; c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = VIDRIO; c.fill();
     if (p.meta >= 0) { c.save(); c.clip(); c.fillStyle = mal ? BARRO : OCRE; c.fillRect(x - r, y + r - 2 * r * p.nivel, 2 * r, 2 * r); c.restore(); }
     c.beginPath(); c.arc(x, y, r, 0, 7); c.lineWidth = p.elegida ? 3.5 : destaca ? 2.5 : 1.4; c.strokeStyle = mal && !destaca ? BARRO : TINTA; c.stroke();
     if (p.orden) { c.font = `${Math.round(r * 1.25)}px Vidaloka, serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 3.5; c.strokeStyle = VIDRIO; c.strokeText(p.orden, x, y + 1); c.fillStyle = TINTA; c.fillText(p.orden, x, y + 1); }
@@ -69,12 +75,12 @@ export class Mapa {
   manos() {
     const l = this.l, dedos = new Map(); let movido = 0, antes = null; const pos = (e) => { const r = l.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     const zoom = (px, py, k) => { const q = this.aPlano(px, py), z = this.freno({ ...this.v, z: this.v.z * k }).z; this.vuelo = null; this.v = this.freno({ z, x: q[0] - (px - this.w / 2) / z, y: q[1] - (py - this.h / 2) / z }); this.sucio = true; };
-    l.addEventListener('pointerdown', (e) => { l.setPointerCapture(e.pointerId); dedos.set(e.pointerId, pos(e)); if (dedos.size === 1) movido = 0; antes = null; this.vuelo = null; });
+    l.addEventListener('pointerdown', (e) => { if (e.button) return; l.setPointerCapture(e.pointerId); dedos.set(e.pointerId, pos(e)); if (dedos.size === 1) movido = 0; antes = null; this.vuelo = null; });
     l.addEventListener('pointermove', (e) => {
       if (!dedos.has(e.pointerId)) return; const a = dedos.get(e.pointerId), b = pos(e); dedos.set(e.pointerId, b);
       if (dedos.size === 1) { movido += Math.hypot(b[0] - a[0], b[1] - a[1]); if (movido > 5) { this.v = this.freno({ ...this.v, x: this.v.x - (b[0] - a[0]) / this.v.z, y: this.v.y - (b[1] - a[1]) / this.v.z }); this.sucio = true; } return; }
       const [p, q] = [...dedos.values()], n = { d: Math.hypot(p[0] - q[0], p[1] - q[1]), x: (p[0] + q[0]) / 2, y: (p[1] + q[1]) / 2 }; movido = 99;
-      if (antes) { this.v.x -= (n.x - antes.x) / this.v.z; this.v.y -= (n.y - antes.y) / this.v.z; zoom(n.x, n.y, n.d / antes.d); } antes = n;
+      if (antes) { this.v.x -= (n.x - antes.x) / this.v.z; this.v.y -= (n.y - antes.y) / this.v.z; zoom(n.x, n.y, antes.d > 1 && n.d > 1 ? n.d / antes.d : 1); } antes = n;
     });
     const fin = (e) => {
       if (!dedos.delete(e.pointerId)) return; antes = null; if (e.type === 'pointercancel' || movido > 5 || dedos.size) return; const p = pos(e); let mejor = null, m = Math.max(20, this.radio() + 6);

@@ -14,8 +14,15 @@ jobs:
       - run: python3 -m unittest discover -s tests -v
       - run: node --test tests/web.test.mjs
 
+  navegador:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install selenium
+      - run: python3 tests/navegador.py
+
   web:
-    needs: tests
+    needs: [tests, navegador]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:

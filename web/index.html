@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="estilo.css"><script type="module" src="app.js"></script>
 </head>
 <body>
-<canvas id="plano" tabindex="0" role="img" aria-label="Plano de València con las estaciones. La lista de al lado dice lo mismo en texto."></canvas>
+<canvas id="plano" tabindex="0" role="application" aria-label="Plano de València con las estaciones. Flechas para moverlo, más y menos para acercarlo. La lista dice lo mismo en texto."></canvas>
 <main id="panel">
   <header class="rotulo"><h1>¿Habrá bici?</h1></header>
   <div id="pedir">
@@ -21,9 +21,11 @@
       <label for="buscar" class="oculto">Calle o estación</label><input id="buscar" list="nombres" placeholder="Calle o estación" autocomplete="off" enterkeyhint="search"><datalist id="nombres"></datalist>
       <button id="cerca" title="Usar mi posición. No sale de tu dispositivo.">Cerca de mí</button>
     </div>
-    <label class="cuando" for="rato"><span id="ratotexto">Salgo ahora</span><input id="rato" type="range" min="0" max="45" step="5" value="0"></label>
+    <div class="cuando"><span id="ratotexto" aria-hidden="true">Salgo ahora</span><input id="rato" aria-label="Cuándo" type="range" min="0" max="45" step="5" value="0"></div>
   </div>
-  <section id="respuesta" aria-live="polite"><p class="cargando">Leyendo las estaciones…</p></section>
+  <p id="oido" class="oculto" role="status"></p>
+  <p id="aviso" role="status" hidden></p>
+  <section id="respuesta" aria-label="Estaciones"><p class="cargando">Leyendo las estaciones…</p></section>
   <section id="dia" hidden>
     <p id="reloj" aria-hidden="true">00:00</p>
     <div class="modos" role="radiogroup" aria-label="Tipo de día">

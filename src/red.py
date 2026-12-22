@@ -3,7 +3,7 @@
 
 Uso: red.py HISTORICO datos_ext/estaciones.csv web/modelo.json [--pasos 6000]
 Predice la distribución del cambio de bicis (de -12 a +12), y de ella salen P(alguna bici), P(algún hueco) y la media.
-Aprende con datos hasta 2024 y se mide una vez con 2025. Solo usa el presente: es lo único que sabe la página.
+Se mide con 2025 una versión que aprende hasta 2024; la que se publica aprende con todo. Solo usa el presente: es lo único que sabe la página.
 """
 import argparse
 import csv
@@ -64,13 +64,13 @@ RASGOS = 21
 
 
 class Datos:
-    def __init__(s, b, l, t, estaciones, coord):
+    def __init__(s, b, l, t, estaciones, coord, corte=CORTE):
         s.b, s.l, s.t = b, l, t
         s.aforo = np.maximum(b + l, 1)
         s.oc = b / s.aforo
         s.tipo = np.array([tipo_de_dia(d.date()) for d in t.normalize().unique()])[pd.factorize(t.normalize())[0]]
         s.franja = (t.hour * 2 + t.minute // 30).to_numpy()
-        entreno = np.asarray(t < CORTE)
+        entreno = np.asarray(t < corte)
         # ocupación habitual por estación, tipo de día y media hora: solo con el entrenamiento
         s.hab = np.stack([np.stack([np.nanmean(s.oc[entreno & (s.tipo == d) & (s.franja == f)], 0) for f in range(48)]) for d in range(3)])
         s.hab = np.nan_to_num(s.hab, nan=.5).astype('float32')
@@ -113,22 +113,15 @@ def probabilidades(logits, b, l):
     return (p * (c + b[:, None] >= 1)).sum(1), (p * (l[:, None] - c >= 1)).sum(1), b + p @ c
 
 
-def main():
-    a = argparse.ArgumentParser(description=__doc__)
-    a.add_argument('historico', type=Path); a.add_argument('estaciones', type=Path); a.add_argument('salida', type=Path)
-    a.add_argument('--pasos', type=int, default=6000); a.add_argument('--hilos', type=int, default=4)
-    a.add_argument('--medir', action='store_true', help='no entrena: usa los pesos de la última vez')
-    o = a.parse_args()
-    torch.set_num_threads(o.hilos); torch.manual_seed(0); az = np.random.default_rng(0)
-    b, l, t, est, aforo = matrices(o.historico, Path('.tmp/matrices.npz'))
-    coord = {int(f['estacion']): (float(f['lat']), float(f['lon'])) for f in csv.DictReader(o.estaciones.open(encoding='utf-8'))}
-    d = Datos(b, l, t, est, coord)
-    red = Red(len(est)); opt = torch.optim.AdamW(red.parameters(), 3e-3, weight_decay=1e-4)
-    plan = torch.optim.lr_scheduler.OneCycleLR(opt, 6e-3, total_steps=o.pasos, pct_start=.1)
-    media, pesos = 0, Path('.tmp/red.pt')
-    if o.medir:
+def entrenar(d, estaciones, pasos, az, pesos, usar_guardados):
+    red = Red(estaciones)
+    if usar_guardados and pesos.exists():
         red.load_state_dict(torch.load(pesos))
-    for n in range(0 if o.medir else o.pasos):
+        return red
+    opt = torch.optim.AdamW(red.parameters(), 3e-3, weight_decay=1e-4)
+    plan = torch.optim.lr_scheduler.OneCycleLR(opt, 6e-3, total_steps=pasos, pct_start=.1)
+    media = 0
+    for n in range(pasos):
         i, e, h, fb, fl = d.lote(az, 6000, d.entreno)
         x, b0, l0 = d.rasgos(i, e, h)
         y = np.clip(fb - b0, np.maximum(-K, -b0), np.minimum(K, l0)) + K
@@ -137,8 +130,21 @@ def main():
         opt.zero_grad(); fallo.backward(); opt.step(); plan.step()
         media += (fallo.item() - media) / min(n + 1, 200)
         if (n + 1) % 1000 == 0: print(n + 1, f'{media:.4f}', flush=True)
-
     torch.save(red.state_dict(), pesos)
+    return red
+
+
+def main():
+    a = argparse.ArgumentParser(description=__doc__)
+    a.add_argument('historico', type=Path); a.add_argument('estaciones', type=Path); a.add_argument('salida', type=Path)
+    a.add_argument('--pasos', type=int, default=6000); a.add_argument('--hilos', type=int, default=4)
+    a.add_argument('--medir', action='store_true', help='no entrena si hay pesos guardados de la última vez')
+    o = a.parse_args()
+    torch.set_num_threads(o.hilos); torch.manual_seed(0); az = np.random.default_rng(0)
+    b, l, t, est, aforo = matrices(o.historico, Path('.tmp/matrices.npz'))
+    coord = {int(f['estacion']): (float(f['lat']), float(f['lon'])) for f in csv.DictReader(o.estaciones.open(encoding='utf-8'))}
+    d = Datos(b, l, t, est, coord)
+    red = entrenar(d, len(est), o.pasos, az, Path('.tmp/red.pt'), o.medir)
     # Referencia justa: lo que pasó en el entrenamiento con esas bicis, a esa hora y tipo de día
     def cubo(v): return np.digitize(v, [1, 2, 3, 4, 6, 9])
     def media_por(clave, valor, n):
@@ -161,6 +167,9 @@ def main():
         z = medidas[h]
         print(f"{h} min · MAE igual {z['mae'][0]:.3f} red {z['mae'][1]:.3f} · Brier bici igual {z['brier_bici'][0]:.4f} frecuencia {z['brier_bici'][1]:.4f} red {z['brier_bici'][2]:.4f}"
               f" · hueco {z['brier_hueco'][0]:.4f} {z['brier_hueco'][1]:.4f} {z['brier_hueco'][2]:.4f}", flush=True)
+    # Lo que se publica aprende además con 2025; las medidas de arriba son de la versión que no lo había visto
+    d = Datos(b, l, t, est, coord, corte=t[-1] + pd.Timedelta('1D'))
+    red = entrenar(d, len(est), o.pasos, az, Path('.tmp/red-final.pt'), o.medir).eval()
     red4 = lambda m: [[round(v, 4) for v in f] for f in m.tolist()]
     capas = [red.capas[k] for k in (0, 2, 4)]
     o.salida.write_text(json.dumps({'k': K, 'estaciones': est.tolist(), 'propias': red4(red.estacion.weight), 'capas': [{'w': red4(c.weight), 'b': [round(v, 4) for v in c.bias.tolist()]} for c in capas],

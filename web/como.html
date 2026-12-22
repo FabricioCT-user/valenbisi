@@ -11,10 +11,10 @@
 <p class="entrada">La página lee cuántas bicis hay ahora en cada estación y estima qué puede pasar en la próxima hora. Todo el cálculo ocurre en tu navegador: ni tu posición ni lo que buscas salen de él.</p>
 
 <h2>Cuánto acierta</h2>
-<p>El modelo aprendió con datos de 2022 a 2024. Lo que sigue se ha medido con 2025, que no había visto.</p>
+<p>El modelo aprendió con datos de 2022 a 2024. Lo que sigue se ha medido con 2025, que no había visto. La versión publicada aprende después también con ese año.</p>
 <figure id="calibracion"><figcaption>Cuando dice «7 de cada 10», ¿ocurre 7 de cada 10? Cada punto agrupa las predicciones parecidas a 30 minutos; cuanto más cerca de la diagonal, mejor.</figcaption></figure>
-<div class="tabla"><table id="aciertos"><caption>Error al decir si habrá bici (Brier: 0 es perfecto)</caption><thead><tr><th scope="col">Dentro de</th><th scope="col">Suponer que nada cambia</th><th scope="col">Frecuencia histórica</th><th scope="col">Este modelo</th></tr></thead><tbody></tbody></table></div>
-<div class="tabla"><table id="huecos"><caption>Lo mismo, para dejar la bici</caption><thead><tr><th scope="col">Dentro de</th><th scope="col">Suponer que nada cambia</th><th scope="col">Frecuencia histórica</th><th scope="col">Este modelo</th></tr></thead><tbody></tbody></table></div>
+<div class="tabla" tabindex="0" role="region" aria-label="Tabla de aciertos"><table id="aciertos"><caption>Error al decir si habrá bici (Brier: 0 es perfecto)</caption><thead><tr><th scope="col">Dentro de</th><th scope="col">Suponer que nada cambia</th><th scope="col">Frecuencia histórica</th><th scope="col">Este modelo</th></tr></thead><tbody></tbody></table></div>
+<div class="tabla" tabindex="0" role="region" aria-label="Tabla de huecos"><table id="huecos"><caption>Lo mismo, para dejar la bici</caption><thead><tr><th scope="col">Dentro de</th><th scope="col">Suponer que nada cambia</th><th scope="col">Frecuencia histórica</th><th scope="col">Este modelo</th></tr></thead><tbody></tbody></table></div>
 <p>La frecuencia histórica es la comparación exigente: lo que solía pasar con esas mismas bicis, a esa hora y en ese tipo de día.</p>
 
 <h2>Qué tiene en cuenta</h2>
@@ -26,7 +26,7 @@
 <li>El tiempo que hace. Con lluvia de más de medio milímetro por hora, el movimiento es un 30 % menor en la misma franja.</li>
 <li>Cuándo pasa el camión que reparte bicis, ni si hay un concierto, una mascletà o un partido.</li>
 <li>Si una bici aparcada está averiada: el sistema la cuenta como disponible.</li>
-<li>Qué ha cambiado desde septiembre de 2025, cuando acaba el histórico con el que se midió.</li>
+<li>Qué ha cambiado desde septiembre de 2025, cuando acaba el histórico.</li>
 </ul>
 <p>El paseo se calcula en línea recta más un 30 %, a paso normal. Es una aproximación.</p>
 
