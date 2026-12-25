@@ -10,7 +10,7 @@ estacion,nombre,direccion,lat,lon,anclajes
 9,9 - _PLAZA_TETUAN_4,Plaza de Tetuán,39.474355,-0.36993,25
 10,10 - _CALLE_DEL_HOSPITAL_FRENTE_CALLE_HORNO_DEL_HOSP,Hospital - Horno del Hospital,39.470816,-0.38261,15
 11,11 - _PZA_AYTO_CON_CALLE_COTANDA,Plaza Ayuntamiento - Cotanda,39.471186,-0.376784,27
-12,12 - _CALLE_SALVA,Calle Salvá - Calle Poeta Querol (Antigua ubicación MINYANA),39.471967,-0.37401,20
+12,12 - 012_CALLE_SALVA,Calle Salvá - Calle Poeta Querol (Antigua ubicación MINYANA),39.471967,-0.37401,20
 13,13 - _PZA. ALFONSO MAGNANIMO_CON_CALLE_LA_NAVE,Alfonso el Magnánimo - Nave,39.472062,-0.370874,24
 14,14 - _BARÓN CARCER,Huesca - Barón de Cárcer,39.468967,-0.379724,20
 15,15 - _RIBERA,Ribera - Plaza Ayuntamiento,39.469088,-0.375637,34
@@ -41,7 +41,7 @@ estacion,nombre,direccion,lat,lon,anclajes
 40,40 - _CALLE_BARCAS_FRENTE _TEATRO_PRINCIPAL,"Barcas, 11",39.470466,-0.374824,26
 41,41 - 41_AVDA. AMADO GRANELL (METRO),Antiguo: General Urrutia - Granada,39.458912,-0.364776,20
 42,42 - _AVDA. DE LA PLATA,Av. de la Plata (Museo Fallero),39.458781,-0.358658,20
-43,43 - _C/ DE ORIENTE,Escultor José Capuz - Oriente,39.459477,-0.361153,20
+43,43 - 43_C/ DE ORIENTE,Escultor José Capuz - Oriente,39.459477,-0.361153,20
 44,44 - _AVDA. AMADO GRANELL,Antigua: General Urrutia - Av. de la Plata,39.456429,-0.363014,19
 45,45 - _HERMANOS MARISTAS,Hermanos Maristas - Amado Granel (Ant. General Urrutia),39.453819,-0.361855,15
 46,46 - _AVDA. INSTITUTO OBRERO DE VALENCIA,Pintor Luis Arcas - Inst. Obrero Valenciano,39.455509,-0.358787,20
@@ -79,7 +79,7 @@ estacion,nombre,direccion,lat,lon,anclajes
 78,78 - _AVDA. ARAGÓN I,Aragón - Vicente Sancho Tello,39.469945,-0.358688,20
 79,79 - _AVDA. ARAGON II,Aragón - Ernesto Ferrer,39.472779,-0.357242,20
 80,80 - _AMADEO SAVOIA,Amadeo de Saboya (frente Ayuntamiento),39.473742,-0.362298,25
-81,81 - _DOCTOR FORNOS,Micer Mascó - Rodriguez Fornos,39.475128,-0.360978,20
+81,81 - 081_DOCTOR FORNOS,Micer Mascó - Rodriguez Fornos,39.475128,-0.360978,20
 82,82 - _GUILLEN_DE_CASTRO_TORRES_DE_QUART,Guillem de Castro (Torres de Quart),39.476056,-0.383914,15
 83,83 - _PZA. DE LA LEGIÓN ESPAÑOLA,General Elio - Llano del Real,39.477585,-0.36697,25
 84,84 - _SERRERIA_ESQ_PINTOR FERRER CALATAYUD,"Serrería, 67",39.467123,-0.335226,15
@@ -129,7 +129,7 @@ estacion,nombre,direccion,lat,lon,anclajes
 128,128 - _C/ ALFAUIR,Alfahuir - Peñiscola,39.488766,-0.367544,25
 129,129 - _C_ALMAZORA,Almazora - Benimuslem,39.485975,-0.369945,20
 130,130 - _C/ CONVENTO CARMELITAS,Convento Carmelitas - Alboraya,39.483238,-0.37021,15
-131,131 - _CALLE SANTA AMALIA  2,"CALLE SANTA AMALIA  2, esquina POETA BODRIA",39.481417,-0.372912,20
+131,131 - 131_CALLE SANTA AMALIA  2,"CALLE SANTA AMALIA  2, esquina POETA BODRIA",39.481417,-0.372912,20
 132,132 - _C/ RUAYA,Platero Suárez - Milagrosa,39.485286,-0.373434,15
 133,133 - _C/ ALFAMBRA,Alfambra - Poeta Monmeneu,39.482756,-0.375882,15
 134,134 - _C/ MAXIMILIANO THOUS,Maximiliano Thous - Luz Casanova,39.487656,-0.373339,20
@@ -166,9 +166,9 @@ estacion,nombre,direccion,lat,lon,anclajes
 165,165 - _PAVIA 2,Pavía - Espadán,39.471409,-0.32457,20
 166,166 - _PROGRESO,Don Vicente Guillot - Progreso,39.473349,-0.328811,15
 167,167 - _PAVIA 3,Pavía - Acequia de la Cadena,39.474908,-0.32461,20
-168,168 - _AVDA. MALVARROSA,Malvarrosa - Río Tajo,39.476871,-0.327887,15
-169,169 - _PAVIA 4,Pavía (Instituto Isabel de Villena),39.478785,-0.324645,20
-170,170 - _PAVIA 5,Isabel de Villena - Mendizábal,39.482973,-0.325334,20
+168,168 - 168_AVDA. MALVARROSA,Malvarrosa - Río Tajo,39.476871,-0.327887,15
+169,169 - 169_PAVIA 4,Pavía (Instituto Isabel de Villena),39.478785,-0.324645,20
+170,170 - 170_PAVIA 5,Isabel de Villena - Mendizábal,39.482973,-0.325334,20
 171,171 - _CALLE GRAN CANARIA,Gran Canaria - Ingeniero Manuel Maese,39.48306,-0.329008,15
 172,172 - _AVENIDA_PIO_XII,Pío XII - Campanar,39.481462,-0.393345,20
 173,173 - _AVENIDA_PIO_XII_34,Pío XII - Monestir de Poblet,39.484541,-0.394678,20
@@ -193,13 +193,13 @@ estacion,nombre,direccion,lat,lon,anclajes
 192,192 - _CTRA_MALILLA,Cra. Malilla - Oltá,39.452637,-0.378714,20
 193,193 - _CALLE_CARTEROS,Uruguay - Carteros,39.455146,-0.386718,20
 194,194 - _ESTACION_AVE_JOAQUIN_SOROLLA,Estación AVE Joaquín Sorolla,39.460772,-0.381799,40
-195,195 - _CALLE_GIORGETA,Giorgeta - Roig de Corella,39.459384,-0.384281,16
+195,195 - 195_CALLE_GIORGETA,Giorgeta - Roig de Corella,39.459384,-0.384281,16
 196,196 - _AVDA_GASPAR_AGUILAR,Jerónimo Muñoz - Gaspar Aguilar,39.459575,-0.388066,15
-197,197 - _CALLE_FONTANARS_DELS_AFORINS,Fontanars dels Aforins - Jacinto Labaila,39.458184,-0.392333,15
+197,197 - 197_CALLE_FONTANARS_DELS_AFORINS,Fontanars dels Aforins - Jacinto Labaila,39.458184,-0.392333,15
 198,198 - _CALLE_FONTANARS_DELS_AFORINS,Fontanars dels Aforins - Vall d'Uixó,39.46088,-0.395316,20
 199,199 - _CALLE_BEATO_NICOLAS_FACTOR,Beato Nicolás Factor - Convento de Jesús,39.461588,-0.391558,15
 200,200 - _AVDA_DEL_CID,Av. del Cid - Julián Peña,39.467737,-0.393214,15
-201,201 - _AVDA_PEREZ_GALDOS,Perez Galdós - Nou Moles,39.471712,-0.393668,20
+201,201 - 201_AVDA_PEREZ_GALDOS,Perez Galdós - Nou Moles,39.471712,-0.393668,20
 202,202 - _PASEO_PECHINA,Pechina - Teruel,39.476222,-0.393334,20
 203,203 - _CALLE_REINA_VIOLANTE,Reina Violante - Escultor García Mas,39.484609,-0.401182,15
 204,204 - _AVDA_GENERAL_AVILES,Corts Valencianes - General Avilés,39.485843,-0.396587,20
